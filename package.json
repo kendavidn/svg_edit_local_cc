@@ -1,0 +1,13 @@
+{
+  "name": "svg-slide-editor",
+  "version": "1.0.0",
+  "description": "Visual SVG slide editor for local files",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "svgedit": "^7.3.3"
+  }
+}

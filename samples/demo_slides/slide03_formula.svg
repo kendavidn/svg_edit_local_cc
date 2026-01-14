@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#2d3436"/>
+
+  <text x="400" y="80" font-family="Arial, sans-serif" font-size="36" fill="#fff" text-anchor="middle" font-weight="bold">The Formula</text>
+
+  <!-- Main formula box -->
+  <rect x="150" y="130" width="500" height="120" fill="#636e72" rx="10"/>
+  <text x="400" y="210" font-family="monospace" font-size="48" fill="#00cec9" text-anchor="middle">y = mx + b</text>
+
+  <!-- Explanations -->
+  <g transform="translate(100, 300)">
+    <circle cx="30" cy="20" r="20" fill="#e17055"/>
+    <text x="30" y="27" font-family="monospace" font-size="20" fill="#fff" text-anchor="middle">y</text>
+    <text x="70" y="27" font-family="Arial, sans-serif" font-size="18" fill="#ddd">Predicted output (dependent variable)</text>
+  </g>
+
+  <g transform="translate(100, 360)">
+    <circle cx="30" cy="20" r="20" fill="#00b894"/>
+    <text x="30" y="27" font-family="monospace" font-size="20" fill="#fff" text-anchor="middle">m</text>
+    <text x="70" y="27" font-family="Arial, sans-serif" font-size="18" fill="#ddd">Slope (how steep the line is)</text>
+  </g>
+
+  <g transform="translate(100, 420)">
+    <circle cx="30" cy="20" r="20" fill="#0984e3"/>
+    <text x="30" y="27" font-family="monospace" font-size="20" fill="#fff" text-anchor="middle">x</text>
+    <text x="70" y="27" font-family="Arial, sans-serif" font-size="18" fill="#ddd">Input feature (independent variable)</text>
+  </g>
+
+  <g transform="translate(100, 480)">
+    <circle cx="30" cy="20" r="20" fill="#fdcb6e"/>
+    <text x="30" y="27" font-family="monospace" font-size="20" fill="#2d3436" text-anchor="middle">b</text>
+    <text x="70" y="27" font-family="Arial, sans-serif" font-size="18" fill="#ddd">Y-intercept (where line crosses Y axis)</text>
+  </g>
+</svg>

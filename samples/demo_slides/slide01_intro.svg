@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#1a1a2e"/>
+  
+  <!-- Scatterplot data points -->
+  <circle cx="100" cy="150" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="150" cy="130" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="200" cy="120" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="250" cy="110" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="300" cy="100" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="350" cy="90" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="400" cy="85" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="450" cy="80" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="500" cy="75" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="550" cy="70" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="600" cy="65" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="650" cy="60" r="4" fill="#00d9ff" opacity="0.8"/>
+  <circle cx="700" cy="55" r="4" fill="#00d9ff" opacity="0.8"/>
+  
+  <!-- Regression line -->
+  <line x1="80" y1="160" x2="720" y2="50" stroke="#ff6b6b" stroke-width="2" opacity="0.8"/>
+  
+  <text x="400" y="250" font-family="Arial, sans-serif" font-size="48" fill="#eee" text-anchor="middle">Welcome to</text>
+  <text x="400" y="320" font-family="Arial, sans-serif" font-size="64" fill="#00d9ff" text-anchor="middle" font-weight="bold">Linear Regression</text>
+  <text x="400" y="450" font-family="Arial, sans-serif" font-size="24" fill="#888" text-anchor="middle">An Introduction to Machine Learning</text>
+  <circle cx="150" cy="500" r="40" fill="#ff6b6b" opacity="0.6"/>
+  <circle cx="650" cy="100" r="60" fill="#4ecdc4" opacity="0.4"/>
+</svg>

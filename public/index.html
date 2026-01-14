@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVG Slide Editor</title>
+  <link href="/svgedit/svgedit.css" rel="stylesheet" media="all">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 250px;
+      min-width: 250px;
+      background: #1e1e1e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #333;
+    }
+
+    #sidebar-header {
+      padding: 15px;
+      background: #2d2d2d;
+      border-bottom: 1px solid #333;
+    }
+
+    #sidebar-header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    #folder-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #444;
+      border-radius: 4px;
+      background: #333;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    #folder-input:focus {
+      outline: none;
+      border-color: #0078d4;
+    }
+
+    #load-folder-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    #load-folder-btn:hover {
+      background: #006cbd;
+    }
+
+    #slides-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .slide-item {
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      background: #2d2d2d;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-item:hover {
+      background: #3d3d3d;
+    }
+
+    .slide-item.active {
+      background: #0078d4;
+    }
+
+    .slide-item.modified::after {
+      content: '●';
+      color: #ffa500;
+      margin-left: auto;
+    }
+
+    .slide-number {
+      color: #888;
+      font-size: 11px;
+      min-width: 24px;
+    }
+
+    .slide-item.active .slide-number {
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* Actions bar */
+    #actions-bar {
+      padding: 10px 15px;
+      background: #2d2d2d;
+      border-top: 1px solid #333;
+      display: flex;
+      gap: 8px;
+    }
+
+    #actions-bar button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    #save-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    #save-btn:hover {
+      background: #218838;
+    }
+
+    #save-btn:disabled {
+      background: #444;
+      cursor: not-allowed;
+    }
+
+    #reload-btn {
+      background: #444;
+      color: white;
+    }
+
+    #reload-btn:hover {
+      background: #555;
+    }
+
+    /* Editor container */
+    #editor-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f5f5f5;
+    }
+
+    #editor-status {
+      padding: 8px 15px;
+      background: #2d2d2d;
+      color: #aaa;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #editor-status .filename {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    #editor-status .status-text {
+      color: #888;
+    }
+
+    #editor-status .status-text.saved {
+      color: #28a745;
+    }
+
+    #editor-status .status-text.modified {
+      color: #ffa500;
+    }
+
+    #editor-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Welcome screen */
+    #welcome-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      padding: 40px;
+      text-align: center;
+    }
+
+    #welcome-screen h2 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    #welcome-screen p {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    #welcome-screen code {
+      background: #e0e0e0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+
+    /* Loading indicator */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #888;
+    }
+
+    /* Error message */
+    .error-message {
+      padding: 15px;
+      background: #ff5555;
+      color: white;
+      border-radius: 4px;
+      margin: 10px;
+      font-size: 13px;
+    }
+
+    /* Keyboard shortcuts hint */
+    #shortcuts-hint {
+      padding: 10px 15px;
+      background: #252525;
+      font-size: 11px;
+      color: #666;
+    }
+
+    /* Folder input row */
+    .folder-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .folder-input-row #folder-input {
+      flex: 1;
+      margin: 0;
+    }
+
+    #browse-btn {
+      padding: 8px 12px;
+      background: #444;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    #browse-btn:hover {
+      background: #555;
+    }
+
+    /* Folder browser modal */
+    #folder-browser {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #folder-browser.open {
+      display: flex;
+    }
+
+    .browser-modal {
+      background: #1e1e1e;
+      border-radius: 8px;
+      width: 500px;
+      max-width: 90vw;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    .browser-header {
+      padding: 15px;
+      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .browser-header h3 {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .browser-close {
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .browser-close:hover {
+      color: #fff;
+    }
+
+    .browser-path {
+      padding: 10px 15px;
+      background: #2d2d2d;
+      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .browser-path input {
+      flex: 1;
+      padding: 6px 10px;
+      background: #333;
+      border: 1px solid #444;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .browser-path button {
+      padding: 6px 12px;
+      background: #444;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .browser-path button:hover {
+      background: #555;
+    }
+
+    .browser-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .browser-item {
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      background: #2d2d2d;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .browser-item:hover {
+      background: #3d3d3d;
+    }
+
+    .browser-item.has-svg {
+      border-left: 3px solid #28a745;
+    }
+
+    .browser-item-icon {
+      color: #888;
+    }
+
+    .browser-item-name {
+      flex: 1;
+    }
+
+    .browser-item-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      background: #28a745;
+      color: white;
+      border-radius: 3px;
+    }
+
+    .browser-item-select {
+      padding: 4px 10px;
+      background: #0078d4;
+      border: none;
+      border-radius: 3px;
+      color: white;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .browser-item:hover .browser-item-select {
+      opacity: 1;
+    }
+
+    .browser-empty {
+      padding: 20px;
+      text-align: center;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <h1>SVG Slide Editor</h1>
+      <div class="folder-input-row">
+        <input type="text" id="folder-input" placeholder="Enter folder path...">
+        <button id="browse-btn">Browse</button>
+      </div>
+      <button id="load-folder-btn">Load Folder</button>
+    </div>
+    <div id="slides-container">
+      <div class="loading">Enter a folder path to load slides</div>
+    </div>
+    <div id="actions-bar">
+      <button id="save-btn" disabled>Save (Ctrl+S)</button>
+      <button id="reload-btn">Reload</button>
+    </div>
+    <div id="shortcuts-hint">
+      ↑↓ Navigate slides • Ctrl+S Save
+    </div>
+  </div>
+
+  <div id="editor-wrapper">
+    <div id="editor-status" style="display: none;">
+      <span class="filename" id="current-filename">No file loaded</span>
+      <span class="status-text" id="status-text">Ready</span>
+    </div>
+    <div id="welcome-screen">
+      <h2>Welcome to SVG Slide Editor</h2>
+      <p>Enter a folder path in the sidebar to load your SVG slides.</p>
+      <p>Example: <code>lessons/linear_regression</code></p>
+      <p style="margin-top: 20px; color: #999;">
+        Slides should be named like: <code>slide01_intro.svg</code>, <code>slide02_topic.svg</code>
+      </p>
+    </div>
+    <div id="editor-container" style="display: none;"></div>
+  </div>
+
+  <!-- Folder Browser Modal -->
+  <div id="folder-browser">
+    <div class="browser-modal">
+      <div class="browser-header">
+        <h3>Select Folder</h3>
+        <button class="browser-close" id="browser-close">&times;</button>
+      </div>
+      <div class="browser-path">
+        <button id="browser-up">Up</button>
+        <input type="text" id="browser-path-input" placeholder="Path...">
+        <button id="browser-go">Go</button>
+      </div>
+      <div class="browser-list" id="browser-list">
+        <div class="browser-empty">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
